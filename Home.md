@@ -51,3 +51,52 @@ The project used a few items that were intended to be connected to the circuit b
 Above is the final schematic for the project and circuit, designed in KiCAD. Much of the design for each individual section was either based on reference designs in the datasheet for that specific part, an application note for that part, or the schematic of the evaluation module for that part. Texas Instrument's portable audio amplifier reference design, [TIDA-01182](https://www.ti.com/tool/TIDA-01182#3), was also helpful in understanding how the various parts should have been hooked together.
 
 ## PCB
+![](https://github.com/mwilde1998/Solar-BT-Speaker/blob/master/Wiki-Readme-images/PCB.png)
+![](https://github.com/mwilde1998/Solar-BT-Speaker/blob/master/Wiki-Readme-images/3D_Render.png)
+
+Above is the final PCB design, as well as the 3D render. For clarity, the ground fill has been hidden so the traces can be more easily seen. The PCB could be laid out better for future revisions, but in its current state, the footprints, pin numbers, and traces all appear to be correct. The PCB was laid out one section at a time, starting with the charger, then the battery protection, then the voltage booster, and finally the amplifier. Below is an image of the final, assembled PCB:
+
+![](https://github.com/mwilde1998/Solar-BT-Speaker/blob/master/Wiki-Readme-images/AssembledPCB.jpg)
+
+## Assembly
+Unfortunately, this PCB is not easy to assemble for the average DIY electronics enthusiast. The battery charging and protection ICs are incredibly small and have no legs, so fixing any solder bridges if they appear is not simple. To reflow the solder paste for the surface mount component, an electric skillet was used, since I did not have access to an industrial reflow oven when I was assembling this PCB. The reason I chose an electric skillet was due to this [article from Sparkfun](https://www.sparkfun.com/tutorials/59) in a series of tutorials about surface mount design and assembly. 
+
+## Testing Results
+### Battery Charger:
+Testing on the battery charger was done using the USB input, due to the consistent power delivery nature of USB and lack of reliance on a bright light source if testing with a solar panel is desired. Currently, the charger is not fully functional. Initially, when power was applied to the charger, the LED indicating that power is present would light up, but not the second LED that indicates that charging is occurring. Eventually, it was determined that the problem may be due to the thermistor that provides thermal protection, because once it was removed, the charging light came on. Despite the charging LED coming on though, the IC is likely not charging the battery with any significant amount of current. To test, the battery was left overnight to charge, and was at the same low voltage (~3.3V) when it was checked again in the morning, indicating that no charging had occurred.
+
+![](https://github.com/mwilde1998/Solar-BT-Speaker/blob/master/Wiki-Readme-images/Thermistor.jpg)
+
+Above is the section in the charging circuit that is responsible for informing the BQ24210 of the temperature of the battery. The 21.5k resistor *Rth* forms a voltage divider with the thermistor, the value of which was determined using Equation 3 from the BQ24210 datasheet, assuming the use of a 10k thermistor. In fact, 21.5k is the value that Texas Instruments themselves recommends for this resistor. Initially, I had thought that the thermistor was either of the wrong value or was faulty, but inserting a standard 10k resistor in place of the thermistor (which should have, in theory, tricked the IC into thinking that the temperature was at 25C, a temperature that should allow for the full charging rate) caused the charging indicator LED to turn off, so there may be a deeper problem at play here that is yet to be determined.
+
+### Battery Protection
+The battery protection circuit works as intended. The amplifier and voltage booster circuit was left on overnight to discharge the battery, and eventually, the battery protection IC had done its job by disconnecting the battery from ground when the battery hit ~3.2V.
+
+### Voltage Booster
+The voltage boost circuit also works as intended. From a fully charged battery at 4.12V, the voltage boost circuit produces a very steady 12.07V output.
+
+### Amplifier
+The amplifier is also functional, and does an excellent job of driving the 4 Ohm Dayton speakers I purchased. It can drive the speakers to extremely loud levels without issue. There is however a bit of noise on the output in the form of a high pitched whine when there is no audio signal input, which may be due to switching noise from the voltage booster, or perhaps the use of a shared ground between components. Usage of a quieter amplifier, better isolation circuitry, or separated ground planes may help this for future revisions.
+
+For output power, the amplifier was tested by feeding it a 1kHz signal on high gain, and then turning up the volume of the input signal to the point just before the speakers would begin to distort. RMS voltage and current draw were both measured using my Fluke 117 True RMS multimeter.
+
+* Battery voltage: 4.1V
+* RMS voltage at speaker: 5.55V RMS
+* Power delivered to 4 ohm speaker: V^2 / R = (5.55)^2 / 4 = **7.7 Watts RMS**
+* Current consumed by voltage booster and amplifier: 3.7A
+
+Overall, a very respectable result, and the volume I was testing at was a volume I would never normally listen at. The amplifier was capable of even higher output, but any volume higher than the voltage I was testing at would cause the speakers to distort, so 7.7 watts seems like a usable maximum based on the speakers I chose, and is a value I'm quite happy with. The current draw, while rather high, is much lower at normal volumes. Even at max volume, the battery would be able to power the amplifier for a little over, since it is a 1000 mAh battery.
+
+## User Guide
+Once the circuit has been assembled, there are about three parts the user ever needs to interact with. The first is the power input selection DPDT switch, *SW_POWER*, which toggles between the USB and solar power inputs. The second is the switch that turns on the amp and voltage booster, *SW_AMP*. This switch should normally be off when the speaker is not in use. The final element that the user can interact with is the gain on the amp. This is best implemented using standard header pins like the kind you might find on the GPIO row of a Raspberry Pi, and then using a 2x1 jumper to select which gain you wish to use. The selected gain of the amplifier only takes effect when the amplifier is powered on. The gain the user chooses is up to personal preference. High gain will give much higher volume output, but potentially at the cost of sound quality.
+
+The charger also has two LEDs for status indication. D2 will light up when the IC detects that a voltage input is present, while D3 will light up when the IC is actively charging the battery.
+
+## Future Considerations / Revisions
+While the project is in a usable state, there are a number of changes I would make for a future revision, or if I were to do this project again.
+
+* Fix the BQ24210's charging issue, either by figuring out a proper value for *Rth*, or by bypassing the thermal protection altogether.
+* Lay out the PCB more neatly. While the current design isn't terrible, there isn't any particular overarching logic to the layout. 
+* Add more test points for debugging, preferably ones that are drilled out rather than pads, so that pins can be soldered in which would make it easier to attach oscilloscope probes
+* Try to eliminate some of the high frequency background noise in the amplifier, either by using a better ground design, or by choosing a quieter voltage booster.
+* Design a 3D printable enclosure
