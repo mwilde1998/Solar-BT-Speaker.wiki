@@ -11,3 +11,43 @@ To realize this project, there were four major components to be designed:
 * Audio amplifier: Considering this project is a portable speaker amplifier, this part is a given. It was desired to use a speaker amplifier IC with adequate power output, wide voltage input range, and good efficiency. 
 * Voltage booster: While there are speaker amplifier IC's capable of operating using low voltage input, such as the typical 3.7-4 volts one might see off of a lithium battery, many of the amplifiers with significant power output only achieve those power output values with voltage inputs of about 9-12V, so the voltage from the lithium ion battery would need to be boosted in some way. 
 ### Block Diagram
+![](https://github.com/mwilde1998/Solar-BT-Speaker/blob/master/Wiki-Readme-images/HardwareBlockDiagram.png)
+
+Above is a simplified block diagram of the components of the system. The boxes highlighted in green comprise the parts that are on the circuit board that was created for the projects. Everything else is external to the circuit board.
+
+### IC Selection and Reasoning
+When selecting ICs to use for the project, admittedly, I used a lot of Texas Instrument ICs, largely because I trust them as a semiconductor company, their website is easy to navigate to find the right kind of product you might be looking for, and I find their their datasheets and documentation to be much better than most of their competitors.
+
+1. Battery Charging: [TI BQ24210 800mA single-input, single cell Li-ion solar battery charger](http://www.ti.com/product/BQ24210)
+
+   This IC was a great fit for this project for a number of reasons. While its current output isn't super impressive at 800mA, its hallmark feature is the ability to take both solar and USB inputs. Using solar power to do work like charging a battery requires power point tracking, often referred to as [Maximum Power Point Tracking](http://www.leonics.com/support/article2_14j/articles2_14j_en.php) (MPPT). While the datasheet doesn't say that the BQ24210 uses MPPT specifically, it does say that it has "selectable battery tracking mode to maximize the charge rate from solar panel using DPM feature", so some form of tracking is likely being employed. Other great features of this IC include thermal protection, battery detection, status indication, compact size, and a wide input voltage range. Importantly, the minimum input voltage is 3.5V, which is good considering the solar panels we were supplied had an open-circuit voltage of about 5-6V. Thus, the battery charger should still be able to operate if an overcast day partially obscured the solar panel.
+
+2. Battery Protection: [TI BQ2970 Li-Ion/Li Polymer Advanced Single-Cell Battery Protector IC](http://www.ti.com/product/BQ2970)
+
+   This IC is part of a family of battery protection ICs from Texas Instruments, and simply monitors for conditions that could harm the battery. If a potentially harmful condition is detected, the IC will deactivate the power MOSFETs that allow the negative terminal of the battery to be connected to the circuit's ground. The main thing this IC needed to protect against was undervoltage on the battery.
+
+3. Audio Amplification: [TI TPA3138D2 10-W Stereo 3.5-14V Analog Input Class-D Audio Amplifier](http://www.ti.com/product/TPA3138D2)
+
+   This IC made for an excellent choice for a speaker amplifier for the project, particularly for its wide input voltage range, high efficiency, more than adequate power output, low idle current, and lack of a need for inductors or external heatsink. The suggested applications for the IC even include Bluetooth and wireless speakers.
+
+4. Voltage Booster: [Maxim Integrated MAX1771 12V Step-Up DC-DC Controller](https://www.maximintegrated.com/en/products/power/switching-regulators/MAX1771.html/tb_tab0)
+
+   While I was originally going to go with the Texas Instruments LM2623, I quickly decided against this since its reference design required a capacitor whose value depended on your application, but could also not be determined empirically due to its non-linear characteristics. Because trial-and-error design was not a feasible option for this project, I switched to using Maxim's MAX1771 step up controller because it is pre-configured for 12V output, has a more than adequate output current at 2A, good efficiency, and a wide input voltage range. Observing the graphs from the amplifier datasheet for both output power vs. input voltage, and output power vs. efficiency, it can be seen that much better power output is achieved with a higher voltage input, and better efficiency is also achieved with higher power output. In addition, the power efficiency measurements were done with an input voltage of close to 12V.
+
+![](https://github.com/mwilde1998/Solar-BT-Speaker/blob/master/Wiki-Readme-images/AmplifierPower_vs_Supply.png) 
+
+![](https://github.com/mwilde1998/Solar-BT-Speaker/blob/master/Wiki-Readme-images/AmplifierEfficiency_vs_OutputPower.png)
+
+### Other Hardware
+The project used a few items that were intended to be connected to the circuit board, namely a battery, solar panel, and speakers.
+
+* Solar panel: The solar panel used was supplied to the students of this class, and is functionally identical to this [ALLPOWERS solar cell](https://www.amazon.com/ALLPOWERS-Encapsulated-Battery-Charger-130x150mm/dp/B00CBT8A14).
+* Battery: A lithium battery was sourced from a commercially available portable power bank, namely the Anker PowerCore 5000. This was done because the power bank was about the same cost as ordering a lithium battery by itself (especially after shipping), and by ordering from a trustworthy company such as Anker, I knew I was getting a good lithium battery. The portable power bank can then be dismantled to isolate the battery, and in addition, the charge PCB can be repurposed for another project.
+* Speakers: For the speakers, I chose the [Dayton Audio PC68-4 2-1/2"](https://www.parts-express.com/dayton-audio-pc68-4-2-1-2-full-range-poly-cone-driver--295-150) full range cone drivers, for their reasonable size, price, good reviews, ability to handle 20 watts RMS, and low impedance of 4 Ohms. However, any standard drivers would work fine with this circuit, assuming the power handling is adequate to avoid damage. 
+
+## Schematic
+![](https://github.com/mwilde1998/Solar-BT-Speaker/blob/master/Wiki-Readme-images/Schematic.jpg)
+
+Above is the final schematic for the project and circuit, designed in KiCAD. Much of the design for each individual section was either based on reference designs in the datasheet for that specific part, an application note for that part, or the schematic of the evaluation module for that part. Texas Instrument's portable audio amplifier reference design, [TIDA-01182](https://www.ti.com/tool/TIDA-01182#3), was also helpful in understanding how the various parts should have been hooked together.
+
+## PCB
